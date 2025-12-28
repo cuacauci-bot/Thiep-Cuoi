@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiệp Cưới</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{overflow:hidden;background:#000}
+
+.container{
+  height:100vh;
+  overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+}
+
+.page{
+  height:100vh;
+  scroll-snap-align:start;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  position:relative;
+  text-align:center;
+}
+
+.bg{
+  background-size:cover;
+  background-position:center;
+}
+
+.overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.45);
+}
+
+.content{
+  position:relative;
+  padding:24px;
+  animation:fadeUp 1.2s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h1{font-size:40px}
+p{margin-top:12px;font-size:18px;line-height:1.6}
+
+video{
+  width:92%;
+  max-width:420px;
+  border-radius:16px;
+}
+
+/* Nút nhạc */
+.music-btn{
+  position:fixed;
+  top:15px;
+  right:15px;
+  z-index:99;
+  background:rgba(255,255,255,.2);
+  color:#fff;
+  border:none;
+  border-radius:50%;
+  width:48px;
+  height:48px;
+  font-size:20px;
+}
+
+/* Form lời chúc */
+.form input,.form textarea{
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+}
+
+.form button{
+  margin-top:12px;
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  background:#fff;
+  font-weight:bold;
+}
+
+.wishes{
+  margin-top:20px;
+  max-height:200px;
+  overflow-y:auto;
+  text-align:left;
+}
+.wish{
+  background:rgba(255,255,255,.15);
+  padding:10px;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Nhạc nền -->
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mp3">
+</audio>
+<button class="music-btn" onclick="toggleMusic()">🔊</button>
+
+<div class="container">
+
+  <!-- MỞ ĐẦU -->
+  <section class="page bg" style="background-image:url('img1.jpg')">
+    <div class="overlay"></div>
+    <div class="content">
+      <h1>Minh & Lan</h1>
+      <p>Chúng tôi sắp cưới 💍</p>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="page">
+    <div class="content">
+      <h1>Our Love Story</h1>
+      <video controls playsinline>
+        <source src="video.mp4" type="video/mp4">
+      </video>
+    </div>
+  </section>
+
+  <!-- ẢNH -->
+  <section class="page bg" style="background-image:url('img2.jpg')">
+    <div class="overlay"></div>
+    <div class="content">
+      <p>Tình yêu bắt đầu từ những điều giản dị ❤️</p>
+    </div>
+  </section>
+
+  <!-- GỬI LỜI CHÚC -->
+  <section class="page">
+    <div class="content form">
+      <h1>Gửi Lời Chúc 💌</h1>
+      <input id="name" placeholder="Tên của bạn">
+      <textarea id="msg" rows="3" placeholder="Lời chúc..."></textarea>
+      <button onclick="sendWish()">Gửi</button>
+
+      <div class="wishes" id="wishes"></div>
+    </div>
+  </section>
+
+  <!-- LỜI CHÀO -->
+  <section class="page bg" style="background-image:url('img3.jpg')">
+    <div class="overlay"></div>
+    <div class="content">
+      <h1>Hẹn Gặp Bạn 💐</h1>
+      <p>Cảm ơn bạn đã đến chung vui cùng chúng tôi</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const music = document.getElementById('music');
+let playing = false;
+
+document.body.addEventListener('click',()=>{
+  if(!playing){
+    music.play();
+    playing=true;
+  }
+},{once:true});
+
+function toggleMusic(){
+  if(music.paused){
+    music.play(); playing=true;
+  }else{
+    music.pause(); playing=false;
+  }
+}
+
+const wishes = JSON.parse(localStorage.getItem('wishes')||'[]');
+const box = document.getElementById('wishes');
+wishes.forEach(w=>addWish(w.name,w.msg));
+
+function sendWish(){
+  const name = document.getElementById('name').value;
+  const msg = document.getElementById('msg').value;
+  if(!name||!msg) return alert('Nhập đầy đủ nhé ❤️');
+  wishes.push({name,msg});
+  localStorage.setItem('wishes',JSON.stringify(wishes));
+  addWish(name,msg);
+  document.getElementById('name').value='';
+  document.getElementById('msg').value='';
+}
+
+function addWish(name,msg){
+  const div=document.createElement('div');
+  div.className='wish';
+  div.innerHTML=`<b>${name}</b><br>${msg}`;
+  box.prepend(div);
+}
+</script>
+
+</body>
+</html>
